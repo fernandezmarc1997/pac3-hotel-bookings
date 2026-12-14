@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>La diferència de cancel·lacions es manté? · PAC 3</title>
+  <script src="https://cdn.plot.ly/plotly-4.1.1.min.js" charset="utf-8"></script>
+  <style>
+
+    :root {
+      color-scheme: light;
+      --bg: #F3F4F1;
+      --paper: #FFFFFF;
+      --ink: #1B2C38;
+      --muted: #62727A;
+      --line: #E1E6E5;
+      --navy: #183547;
+      --navy-deep: #102837;
+      --pt: #BF3645;
+      --intl: #2768AD;
+      --sand: #EDE7DB;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 86px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Optima, 'Candara', 'Segoe UI', Arial, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    .skip-link { position: absolute; z-index: 99; left: 18px; top: -90px; background: #FFFFFF; color: #173F4B; border: 2px solid #2768AD; padding: 9px 13px; border-radius: 6px; }
+    .skip-link:focus { top: 10px; }
+    :focus-visible { outline: 2px solid #2768AD; outline-offset: 3px; }
+    .topbar { background: var(--navy-deep); color: #D7E5E8; }
+    .topbar-inner { max-width: 1152px; margin: auto; min-height: 52px; padding: 11px 28px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .topbar .institution { font-size: 11px; letter-spacing: .095em; text-transform: uppercase; font-weight: 700; }
+    .topbar .course-tag { display: inline-flex; border: 1px solid #52717C; padding: 4px 11px; font-size: 11px; letter-spacing: .04em; border-radius: 30px; white-space: nowrap; }
+    main { max-width: 1152px; margin: 0 auto; padding: 0 28px 68px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(240px, .75fr); min-height: 400px; gap: 56px; padding: 67px 0 55px; align-items: center; }
+    .hero-title-area { max-width: 740px; }
+    .eyebrow { font-size: 11px; text-transform: uppercase; font-weight: 800; letter-spacing: .15em; color: #537383; }
+    .hero .eyebrow { display: inline-flex; align-items: center; gap: 10px; }
+    .hero .eyebrow::before { content: ''; width: 23px; height: 2px; background: var(--pt); }
+    h1 { font-family: Optima, 'Candara', 'Segoe UI', Arial, sans-serif; font-weight: 700; font-size: clamp(36px, 4.7vw, 60px); line-height: 1.07; letter-spacing: -.03em; margin: 16px 0 21px; max-width: 720px; }
+    .intro { font-size: 16px; max-width: 660px; color: #52646E; margin: 0; line-height: 1.76; }
+    .hero-aside { align-self: stretch; position: relative; border-radius: 20px; background: var(--navy); color: #F5FAF8; padding: 33px 30px; min-height: 265px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; box-shadow: 0 18px 34px rgba(13,40,52,.12); }
+    .hero-aside::after { content: ''; position: absolute; width: 260px; height: 260px; right: -125px; top: -110px; border: 1px solid rgba(255,255,255,.13); border-radius: 50%; box-shadow: 0 0 0 32px rgba(255,255,255,.025),0 0 0 64px rgba(255,255,255,.025); pointer-events: none; }
+    .hero-aside .aside-label { color: #B8D3D7; font-size: 11px; letter-spacing: .13em; text-transform: uppercase; font-weight: 800; position: relative; z-index: 1; }
+    .hero-aside .hero-number { font-family: Optima, 'Candara', 'Segoe UI', Arial, sans-serif; font-weight: 700; line-height: 1; font-size: clamp(37px, 5vw, 64px); letter-spacing: -.032em; margin: 25px 0 12px; color: #F2B69B; position: relative; z-index: 1; }
+    .hero-aside .aside-text { color: #DCE7E9; font-size: 14px; margin: 0; max-width: 250px; line-height: 1.6; position: relative; z-index: 1; }
+    .hero-footnote { margin-top: 22px; color: #78909A; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 13px; margin: 0 0 28px; }
+    .metric { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 23px 24px; min-width: 0; }
+    .metric .name { color: #61727D; font-size: 12px; letter-spacing: .02em; margin: 0 0 8px; }
+    .metric .value { font-family: Optima, 'Candara', 'Segoe UI', Arial, sans-serif; color: var(--navy); font-size: clamp(26px,3vw,34px); font-weight: 700; line-height: 1.2; margin: 0; letter-spacing: -.025em; }
+    .metric-pt .value { color: var(--pt); }
+    .metric-intl .value { color: var(--intl); }
+    .metric .unit { font-family: Optima, 'Candara', 'Segoe UI', Arial, sans-serif; font-size: .58em; letter-spacing: 0; margin-left: 2px; }
+    .metric .note { font-size: 11px; color: #76858D; margin: 7px 0 0; }
+    .thesis { border: 1px solid #D7E1DE; background: #E9EFED; border-radius: 17px; padding: 27px 30px; margin: 0 0 36px; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 34px; }
+    .thesis .thesis-part + .thesis-part { border-left: 1px solid #C9D7D4; padding-left: 34px; }
+    .thesis h2 { font-size: 11px; color: #45636A; text-transform: uppercase; letter-spacing: .13em; margin: 0 0 10px; font-weight: 800; }
+    .thesis p { font-size: 15px; font-weight: 600; line-height: 1.65; margin: 0; }
+    .thesis strong { color: #205E99; }
+    .chapter-nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 4px; background: rgba(243,244,241,.96); border-bottom: 1px solid #DCE3E1; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 12px 0; margin-bottom: 25px; overflow-x: auto; scrollbar-width: thin; }
+    .chapter-nav a { text-decoration: none; flex: 0 0 auto; white-space: nowrap; padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 700; color: #59717A; transition: background .16s ease,color .16s ease; }
+    .chapter-nav a:hover,.chapter-nav a:focus-visible { background: #E1E9E7; color: #133D4D; }
+    .chapter-nav a.nav-final { color: #2768AD; }
+    .chapter-nav .nav-divider { height: 17px; width: 1px; background: #D6DFDD; margin: 0 5px; flex: 0 0 auto; }
+    .section { position: relative; background: var(--paper); border: 1px solid #E1E6E5; border-radius: 19px; padding: 32px 38px 31px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 6px 24px rgba(29,52,63,.03); }
+    .section::before { content: ''; position: absolute; top: 0; left: 0; width: 72px; height: 3px; background: #9CAFB4; }
+    .section .eyebrow { color: #567A85; }
+    h2 { font-family: Optima, 'Candara', 'Segoe UI', Arial, sans-serif; font-size: clamp(22px,2.4vw,30px); line-height: 1.24; letter-spacing: -.022em; margin: 9px 0 12px; }
+    .section .description { color: #5D6F78; font-size: 14px; max-width: 820px; line-height: 1.75; margin: 0 0 4px; }
+    #chart-hotels, #chart-global, #chart-leadtime, #chart-deposits, #chart-final { width: 100%; height: 385px; margin: 12px 0 1px; }
+    .filter-row { display: flex; align-items: center; gap: 13px; margin: 20px 0 8px; flex-wrap: wrap; }
+    .filter-row label { font-size: 13px; font-weight: 700; color: #304B58; }
+    .filter-row select { border: 1px solid #BCCDCB; background: #FAFBFA; color: #193744; border-radius: 9px; padding: 9px 34px 9px 12px; font-size: 14px; cursor: pointer; min-height: 42px; }
+    .filter-row select:focus-visible { outline: 2px solid var(--intl); outline-offset: 3px; }
+    .method-note { font-size: 12px; color: #71818A; margin: 5px 0 0; line-height: 1.65; }
+    .finding { border-left: 3px solid var(--pt); background: #FAF4F0; padding: 17px 20px; margin-top: 19px; border-radius: 0 10px 10px 0; font-size: 14px; line-height: 1.7; }
+    .finding strong { display: block; color: #963542; font-size: 13px; margin-bottom: 5px; }
+    .method-alert { border: 1px solid #DDD9CE; background: #FAF8F3; border-radius: 12px; padding: 19px 22px; margin-top: 18px; }
+    .method-alert > strong { display: block; color: #6A5747; margin-bottom: 7px; }
+    .method-alert p { margin: 0 0 9px; font-size: 13px; line-height: 1.75; }
+    .method-alert p:last-child { margin-bottom: 0; }
+    .metric-inline { font-weight: 750; color: var(--pt); }
+    code { background: rgba(100,111,118,.09); border-radius: 3px; padding: 1px 3px; }
+    #validacio { border-color: #9FC5C4; box-shadow: 0 8px 28px rgba(31,111,121,.07); }
+    #validacio::before { background: var(--intl); width: 150px; }
+    #validacio .eyebrow { color: #2768AD; }
+    #validacio .finding { border-color: var(--intl); background: #EFF7F5; }
+    #validacio .finding strong { color: #25568C; }
+    .view-toggle { display: flex; flex-wrap: wrap; gap: 5px; padding: 5px; background: #EDF3F1; border-radius: 10px; width: fit-content; margin: 24px 0 7px; border: 1px solid #DDEAE6; }
+    .view-toggle button { padding: 10px 15px; border: 0; border-radius: 7px; color: #435E66; background: transparent; font-size: 13px; cursor: pointer; }
+    .view-toggle button[aria-pressed="true"] { background: var(--paper); box-shadow: 0 2px 6px rgba(27,52,68,.10); font-weight: 800; color: #174D55; }
+    .view-toggle button:focus-visible { outline: 2px solid var(--intl); outline-offset: 3px; }
+    #conclusions { background: var(--navy); color: #F4F9FA; border: none; padding: 42px; box-shadow: 0 12px 33px rgba(13,40,52,.10); }
+    #conclusions::before { width: 115px; background: #EDB199; }
+    #conclusions .eyebrow { color: #9BC9CA; }
+    #conclusions h2 { color: #FFFFFF; }
+    #conclusions .description { color: #D5E2E4; }
+    .conclusion-list { margin: 28px 0 25px; padding: 0; list-style: none; display: grid; gap: 13px; }
+    .conclusion-list li { display: block; border: 1px solid rgba(212,236,237,.18); border-radius: 12px; padding: 17px 18px; margin: 0; background: rgba(255,255,255,.035); color: #D8E6E8; font-size: 14px; line-height: 1.7; }
+    .conclusion-list strong { display: block; margin-bottom: 5px; color: white; font-size: 14px; }
+    .limits { border-top: 1px solid rgba(255,255,255,.19); padding-top: 22px; margin-top: 27px; }
+    .limits h3 { margin: 0 0 9px; font-size: 16px; color: #F3C7AF; }
+    .limits p { margin: 0 0 10px; font-size: 13px; color: #C6D9DD; line-height: 1.75; }
+    #conclusions code { color: #F3D0C0; background: rgba(255,255,255,.14); }
+    footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; color: #72838C; font-size: 11px; padding: 24px 3px 8px; line-height: 1.8; }
+    footer a { white-space: nowrap; text-decoration: none; font-weight: 800; color: #2768AD; }
+    footer a:hover { text-decoration: underline; }
+    @media (max-width: 900px) {
+      .hero { gap: 24px; grid-template-columns: minmax(0,1.3fr) minmax(210px,.7fr); }
+      .hero-aside { padding: 25px 22px; }
+      .section { padding: 27px 28px; }
+    }
+    @media (max-width: 700px) {
+      .topbar-inner { padding: 12px 16px; }
+      .topbar .institution { font-size: 9px; }
+      .topbar .course-tag { font-size: 10px; }
+      main { padding: 0 14px 35px; }
+      .hero { grid-template-columns: 1fr; min-height: auto; gap: 18px; padding: 38px 5px 25px; }
+      .hero-aside { min-height: 185px; }
+      .hero-aside .hero-number { font-size: clamp(38px, 9vw, 62px); margin: 14px 0 6px; }
+      .hero-footnote { margin-top: 15px; }
+      .metrics { grid-template-columns: 1fr; gap: 9px; margin-bottom: 16px; }
+      .metric { padding: 16px 20px; }
+      .thesis { grid-template-columns: 1fr; gap: 17px; padding: 22px; margin-bottom: 24px; }
+      .thesis .thesis-part + .thesis-part { border-left: 0; border-top: 1px solid #C9D7D4; padding: 16px 0 0; }
+      .chapter-nav { margin: 0 -14px 18px; padding: 9px 11px; }
+      .chapter-nav a { padding: 8px 11px; }
+      .section { padding: 24px 19px; border-radius: 14px; }
+      #chart-hotels, #chart-global, #chart-leadtime, #chart-deposits, #chart-final { height: 350px; }
+      #conclusions { padding: 27px 22px; }
+      footer { flex-direction: column; gap: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    /* Personalització v9: tipografia i portada geogràfica. */
+    .topbar-inner { max-width: 1152px; }
+    .author-name { color: #FFFFFF; font-weight: 700; font-size: 15px; letter-spacing: .01em; white-space: nowrap; }
+    .topbar-meta { display: flex; align-items: center; justify-content: flex-end; gap: 20px; }
+    .hero { display: block; min-height: auto; padding: 59px 0 37px; }
+    .hero-title-area { max-width: 890px; }
+    .hero .intro { max-width: 810px; }
+    .hero-footnote { margin-top: 21px; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .metric { padding: 24px 28px; }
+    .metric .value { font-size: clamp(32px, 4vw, 45px); letter-spacing: -.027em; }
+    .locations { border-radius: 17px; background: var(--paper); border: 1px solid var(--line); padding: 28px 30px 27px; margin: 0 0 28px; }
+    .locations-head .eyebrow { margin-bottom: 5px; }
+    .locations-head h2 { margin: 3px 0 6px; font-size: clamp(23px, 2.5vw, 31px); color: var(--ink); }
+    .locations-head p { color: var(--muted); font-size: 13px; margin: 0 0 19px; }
+    .locations-grid { display: grid; grid-template-columns: minmax(220px, .7fr) minmax(0, 1.3fr); gap: 27px; align-items: center; }
+    .locations-map { display: flex; align-items: center; flex-direction: column; border-radius: 13px; background: #F7F9FA; border: 1px solid #E4EAEC; min-height: 286px; padding: 6px 8px 13px; }
+    .locations-map svg { width: 100%; max-width: 255px; height: 245px; overflow: visible; }
+    .svg-city { font: 700 16px Optima, Candara, 'Segoe UI', Arial, sans-serif; fill: #193B4B; }
+    .map-legend { font-size: 11px; color: #697B84; text-align: center; line-height: 1.35; }
+    .hotel-cards { display: flex; flex-direction: column; gap: 13px; }
+    .hotel-card { border: 1px solid var(--line); border-radius: 12px; padding: 20px 21px; display: flex; align-items: start; gap: 16px; background: #FFFFFF; }
+    .hotel-card-marker { flex: 0 0 auto; display: grid; place-items: center; width: 41px; height: 41px; border-radius: 11px; background: #E8EEF0; color: #294D60; font-size: 14px; font-weight: 800; }
+    .hotel-region { display: block; color: #6C818B; font-size: 11px; font-weight: 800; letter-spacing: .1em; margin: 1px 0 2px; }
+    .hotel-card h3 { font-family: Optima, Candara, 'Segoe UI', Arial, sans-serif; font-size: 22px; color: var(--navy); margin: 2px 0 0; line-height: 1.3; }
+    .hotel-card p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+    .locations-note { font-size: 11px; color: #71818A; line-height: 1.6; margin: 3px 1px 0; }
+    @media (max-width: 900px) {
+      .topbar-meta .institution { display: none; }
+      .locations-grid { grid-template-columns: minmax(205px,.9fr) minmax(0,1.1fr); gap: 16px; }
+    }
+    @media (max-width: 700px) {
+      .author-name { font-size: 13px; }
+      .topbar-meta { gap: 8px; }
+      .hero { padding: 37px 5px 26px; }
+      .metrics { grid-template-columns: 1fr; gap: 10px; margin-bottom: 14px; }
+      .metric { padding: 18px 20px; }
+      .locations { padding: 23px 18px; margin-bottom: 18px; }
+      .locations-grid { grid-template-columns: 1fr; gap: 17px; }
+      .locations-map { min-height: auto; }
+      .locations-map svg { height: 240px; }
+      .hotel-card { padding: 16px; }
+    }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#observacio">Saltar a la primera visualització</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="author-name">Marc Fernández Avellà</span>
+      <span class="topbar-meta"><span class="institution">UOC · Màster en Ciència de Dades · Visualització de Dades</span><span class="course-tag">PAC 3 · Data storytelling</span></span>
+    </div>
+  </header>
+  <main id="inici">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-title-area">
+        <div class="eyebrow">Informe visual interactiu · Reserves hoteleres</div>
+        <h1 id="page-title">Les cancel·lacions hoteleres: una diferència que persisteix?</h1>
+        <p class="intro">Les reserves procedents de Portugal es cancel·len més que les internacionals en aquest conjunt de dades. Però, què passa quan comparem els dos hotels per separat i reserves del mateix tipus de dipòsit? Explorem 117.395 reserves de dos hotels portuguesos, amb arribades previstes entre 2015 i 2017.</p>
+        <div class="hero-footnote">Dos hotels · Portugal · Arribades previstes 2015–2017</div>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="Indicadors principals">
+      <div class="metric">
+        <p class="name">Nombre de reserves analitzades</p>
+        <p class="value">117.395</p>
+        <p class="note">Reserves registrades als dos hotels</p>
+      </div>
+      <div class="metric">
+        <p class="name">Taxa global de cancel·lació</p>
+        <p class="value">37,5<span class="unit">%</span></p>
+        <p class="note">Percentatge de reserves cancel·lades</p>
+      </div>
+    </section>
+
+    <section class="locations" aria-labelledby="locations-title">
+      <div class="locations-head">
+        <div class="eyebrow">Context geogràfic</div>
+        <h2 id="locations-title">Dos hotels, dos entorns</h2>
+        <p>Les reserves provenen d'un hotel urbà de Lisboa i d'un establiment turístic de l'Algarve.</p>
+      </div>
+      <div class="locations-grid">
+        <div class="locations-map">
+          <svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="map-title map-desc">
+                <title id="map-title">Portugal: Lisboa i l'Algarve</title>
+                <desc id="map-desc">Contorn geogràfic de Portugal basat en dades cartogràfiques de costa i fronteres. Mostra Lisboa i un punt orientatiu de l'Algarve, sense identificar la localització exacta dels hotels.</desc>
+                <path d="M108.3,42.8 L121.1,28.9 L135.7,26.0 L141.8,22.5 L142.6,26.5 L146.8,27.6 L147.0,29.9 L143.5,31.5 L140.0,37.7 L143.1,39.4 L144.9,43.7 L149.2,43.2 L156.1,36.2 L157.8,40.7 L166.5,37.7 L171.9,39.4 L170.4,42.8 L176.3,39.6 L181.4,43.4 L193.4,37.8 L192.4,33.1 L199.0,34.9 L204.1,33.4 L206.9,35.7 L211.0,35.4 L213.2,32.6 L215.0,35.8 L224.7,35.8 L223.1,39.8 L226.5,40.6 L225.1,52.6 L234.6,53.0 L242.8,59.1 L236.0,71.5 L233.4,71.9 L227.1,79.3 L219.8,81.1 L214.1,87.5 L211.8,94.4 L205.5,94.9 L212.2,105.8 L210.8,113.8 L212.3,118.8 L210.3,124.0 L212.6,127.8 L209.9,132.4 L213.3,138.2 L209.3,143.5 L201.3,147.7 L201.4,153.5 L205.3,154.4 L208.4,160.7 L206.9,170.3 L203.7,174.0 L201.8,182.1 L174.8,182.8 L176.5,187.5 L186.5,196.1 L184.4,201.0 L189.7,214.3 L193.6,216.2 L193.9,219.9 L199.6,219.4 L202.9,223.5 L198.6,232.9 L200.2,235.7 L187.9,244.9 L188.6,251.5 L184.0,263.1 L187.1,263.6 L195.9,279.3 L204.5,277.6 L202.0,280.1 L200.6,289.5 L196.1,288.7 L188.6,293.0 L187.4,300.9 L180.8,307.9 L176.0,320.0 L182.4,345.5 L171.8,348.0 L175.3,345.8 L170.0,348.0 L164.8,353.2 L155.7,356.3 L151.8,355.0 L154.7,357.5 L143.1,350.3 L137.1,351.5 L126.2,349.4 L126.2,346.4 L125.6,348.8 L121.1,347.0 L118.8,351.0 L110.2,352.3 L104.8,356.6 L102.4,354.8 L111.8,329.0 L112.7,321.5 L111.1,317.4 L112.3,310.6 L114.3,309.0 L111.4,307.8 L111.7,296.3 L107.7,294.2 L112.5,282.5 L112.9,271.0 L111.0,264.8 L106.4,259.5 L110.7,262.7 L112.4,266.7 L110.9,262.5 L113.3,264.2 L120.6,265.0 L115.8,262.9 L115.9,254.4 L111.9,258.6 L114.1,258.4 L112.9,261.2 L107.3,257.8 L100.6,262.6 L90.9,264.8 L92.9,256.7 L88.0,248.0 L94.8,246.9 L96.9,249.2 L95.4,249.1 L94.9,250.2 L98.2,249.4 L99.5,252.5 L98.8,249.3 L97.4,248.6 L102.0,248.9 L103.4,246.2 L99.4,246.8 L99.8,244.8 L106.0,242.0 L102.4,233.7 L104.9,226.9 L98.8,236.2 L96.0,245.5 L86.0,248.0 L77.7,245.7 L77.2,240.8 L81.3,230.1 L81.1,221.7 L85.2,211.8 L84.0,204.0 L81.8,203.0 L90.4,198.5 L91.0,201.3 L93.0,200.4 L90.7,198.4 L98.6,188.3 L99.9,179.5 L108.9,152.6 L112.5,154.3 L106.7,149.7 L114.6,120.5 L117.8,118.8 L114.6,120.1 L119.8,97.4 L118.4,87.8 L120.9,87.9 L116.4,85.7 L112.6,70.4 L112.5,62.6 L113.1,63.6 L114.6,63.9 L112.3,62.1 L110.2,52.9 L111.7,52.3 L110.0,52.8 L108.0,48.6 L108.3,42.8 Z" fill="#DBE5E8" stroke="#79919D" stroke-width="2" stroke-linejoin="round"/>
+                <g aria-hidden="true">
+                  <line x1="95.2" y1="244.7" x2="124" y2="222" stroke="#193B4B" stroke-width="1.6"/>
+                  <circle cx="95.2" cy="244.7" r="10.5" fill="#FFFFFF"/>
+                  <circle cx="95.2" cy="244.7" r="6.4" fill="#193B4B" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <text x="128" y="218" class="svg-city">Lisboa</text>
+                  <line x1="147.1" y1="349.8" x2="169" y2="315" stroke="#193B4B" stroke-width="1.6"/>
+                  <circle cx="147.1" cy="349.8" r="10.5" fill="#FFFFFF"/>
+                  <circle cx="147.1" cy="349.8" r="6.4" fill="#193B4B" stroke="#FFFFFF" stroke-width="1.5"/>
+                  <text x="174" y="311" class="svg-city">Algarve</text>
+                </g>
+              </svg>
+          <span class="map-legend">Ubicacions orientatives · Portugal</span>
+        </div>
+        <div class="hotel-cards" aria-label="Hotels del conjunt de dades">
+          <article class="hotel-card">
+            <div class="hotel-card-marker">01</div>
+            <div>
+              <span class="hotel-region">LISBOA · ENTORN URBÀ</span>
+              <h3>City Hotel</h3>
+              <p>Hotel situat a la ciutat de Lisboa.</p>
+            </div>
+          </article>
+          <article class="hotel-card">
+            <div class="hotel-card-marker">02</div>
+            <div>
+              <span class="hotel-region">ALGARVE · ZONA TURÍSTICA</span>
+              <h3>Resort Hotel</h3>
+              <p>Hotel situat a la regió de l'Algarve.</p>
+            </div>
+          </article>
+          <p class="locations-note">Els punts del mapa indiquen la ciutat o la zona aproximada, no la localització exacta dels establiments.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="thesis" aria-labelledby="research-question-title">
+      <div class="thesis-part">
+        <h2 id="research-question-title">01 / Pregunta d'investigació</h2>
+        <p>La diferència de cancel·lacions entre reserves portugueses i internacionals es manté quan analitzem cada hotel per separat i comparem exclusivament les reserves sense dipòsit?</p>
+      </div>
+      <div class="thesis-part">
+        <h2 id="big-idea-title">02 / Idea principal · La resposta</h2>
+        <p><strong>Sí.</strong> Les reserves procedents de Portugal tenen una taxa de cancel·lació superior a les internacionals en tots dos hotels, fins i tot entre les reserves sense dipòsit. La magnitud de la diferència, però, varia segons l'hotel i el subconjunt analitzat.</p>
+      </div>
+    </section>
+
+    <nav class="chapter-nav" aria-label="Navegació pels apartats">
+      <a href="#observacio">01 · Observació</a>
+      <a href="#hotels">02 · Hotels</a>
+      <a href="#antelacio">03 · Antelació</a>
+      <a href="#diposits">04 · Dipòsits</a>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a class="nav-final" href="#validacio">05 · Validació</a>
+      <a class="nav-final" href="#conclusions">Conclusions</a>
+    </nav>
+
+    <section class="section" id="observacio">
+      <div class="eyebrow">01 · Observació inicial</div>
+      <h2>Quina diferència hi ha entre Portugal i internacional?</h2>
+      <p class="description">Comencem comparant la taxa de cancel·lació segons la procedència de les reserves, sumant els dos hotels. La comparació es fa amb percentatges, no amb el nombre absolut de cancel·lacions.</p>
+      <div id="chart-global" role="img" aria-label="Gràfic de barres: Portugal 58,1%, Internacional 23,8%"></div>
+      <div class="finding">
+        <strong>Primera troballa · Una diferència de 34,3 punts percentuals</strong>
+        El 58,1% de les reserves procedents de Portugal consten com a cancel·lades, davant del 23,8% de les internacionals. És una diferència important, però encara hem de comprovar si es manté dins de cadascun dels dos hotels.
+      </div>
+    </section>
+
+    <section class="section" id="hotels">
+      <div class="eyebrow">02 · Primera comprovació</div>
+      <h2>La diferència també existeix dins de cada hotel?</h2>
+      <p class="description">Separem els dos establiments per comprovar si la diferència global es manté quan comparem les reserves de cada hotel.</p>
+      <div id="chart-hotels" role="img" aria-label="Gràfic de barres comparant taxes de cancel·lació entre reserves portugueses i internacionals als dos hotels"></div>
+      <div class="finding">
+        <strong>Segona troballa · El patró es repeteix als dos establiments</strong>
+        La taxa de cancel·lació portuguesa supera la internacional en 39,7 punts percentuals al City Hotel (66,7% vs. 27,0%) i en 26,4 punts al Resort Hotel (43,1% vs. 16,7%). Per tant, la diferència no s'explica únicament perquè els dos grups reservin en proporcions diferents a cada hotel.
+      </div>
+    </section>
+
+    <section class="section" id="antelacio">
+      <div class="eyebrow">03 · Exploració d'un factor relacionat</div>
+      <h2>Com canvia la cancel·lació segons l'antelació?</h2>
+      <p class="description">Explorem la taxa de cancel·lació segons els dies entre la reserva i l'arribada prevista. El selector permet comparar els dos orígens dins d'un mateix hotel, sense confondre aquestes diferències amb una explicació causal.</p>
+      <div class="filter-row">
+        <label for="hotel-select">Selecciona l'hotel:</label>
+        <select id="hotel-select" aria-label="Hotel per a la comparació d'antelació">
+          <option value="City Hotel">City Hotel</option>
+          <option value="Resort Hotel">Resort Hotel</option>
+        </select>
+      </div>
+      <div id="chart-leadtime" role="img" aria-label="Taxa de cancel·lació per intervals d'antelació, segons procedència i hotel seleccionat"></div>
+      <p class="method-note">Els intervals d’antelació representen trams de dies de durada diferent.</p>
+      <div class="finding">
+        <strong>Troballa complementària · L'antelació està relacionada amb la cancel·lació</strong>
+        Entre les reserves portugueses, la taxa augmenta del 18,9% al 90,5% al City Hotel i del 9,0% al 79,2% al Resort Hotel entre els intervals de 0–7 dies i més de 180 dies. L'augment és molt menys marcat entre les internacionals. Això indica que l’antelació podria ser un factor a tenir en compte per entendre les diferències observades.
+      </div>
+    </section>
+
+    <section class="section" id="diposits">
+      <div class="eyebrow">04 · Una diferència que requereix precaució</div>
+      <h2>Els tipus de dipòsit són igual de freqüents?</h2>
+      <p class="description">Comprovem si la composició dels tipus de dipòsit és semblant entre procedències. Cada barra mostra el repartiment percentual de les reserves del grup i suma el 100%.</p>
+      <div class="filter-row">
+        <label for="deposit-hotel-select">Selecciona l'hotel:</label>
+        <select id="deposit-hotel-select" aria-label="Hotel per a la distribució dels tipus de dipòsit">
+          <option value="City Hotel">City Hotel</option>
+          <option value="Resort Hotel">Resort Hotel</option>
+        </select>
+      </div>
+      <div id="chart-deposits" role="img" aria-label="Barres apilades al cent per cent amb la proporció de reserves de cada tipus de dipòsit per procedència"></div>
+      <p class="method-note">Els colors d’aquest gràfic identifiquen tipus de dipòsit, no procedències.</p>
+      <div class="finding" id="deposit-finding" aria-live="polite">
+        <strong>Distribució de «Non Refund»</strong>
+        Al City Hotel, la categoria «Non Refund» representa el 42,5% de les reserves procedents de Portugal i només el 0,3% de les internacionals.
+      </div>
+      <div class="method-alert">
+        <strong>Decisió metodològica · Per què he revisat la interpretació dels dipòsits?</strong>
+        <p>Durant l'exploració vaig detectar que <span class="metric-inline">el 99,4%</span> de les reserves de la categoria «Non Refund» figuraven com a cancel·lades (14.494 de 14.587). Vaig comprovar que aquest patró ja era present a les dades originals i que no s'havia generat durant la preparació de la informació.</p>
+        <p>La documentació del conjunt de dades indica que el tipus de dipòsit es pot determinar a partir de pagaments registrats fins al moment de l'arribada o la cancel·lació. Per tant, no seria rigorós interpretar la categoria «Non Refund» com una causa de cancel·lació. <b>Per contrastar millor la troballa principal, vaig decidir repetir la comparació considerant únicament les reserves sense dipòsit.</b></p>
+      </div>
+    </section>
+
+
+    <section class="section" id="validacio">
+      <div class="eyebrow">05 · Validació decisiva</div>
+      <h2>La diferència persisteix si comparem només reserves sense dipòsit?</h2>
+      <p class="description">Aquesta és la comprovació central de la història. Selecciona «Només sense dipòsit» per comparar, dins de cada hotel, les reserves portugueses i internacionals amb la mateixa condició de dipòsit.</p>
+      <div class="view-toggle" role="group" aria-label="Conjunt de reserves per comparar">
+        <button id="btn-all" type="button" aria-pressed="true">Totes les reserves</button>
+        <button id="btn-nodeposit" type="button" aria-pressed="false">Només sense dipòsit</button>
+      </div>
+      <div id="chart-final" role="img" aria-label="Comparació de les taxes de cancel·lació de Portugal i internacional per hotel, segons el subconjunt seleccionat"></div>
+      <p class="method-note" id="final-sample-note" aria-live="polite">Reserves incloses en la comparació: 116.928. No es mostren les reserves de procedència desconeguda.</p>
+      <div class="finding" id="final-finding" aria-live="polite">
+        <strong>Comparació inicial: totes les reserves</strong>
+        La diferència Portugal–Internacional és de 39,7 punts percentuals al City Hotel i de 26,4 punts al Resort Hotel. Selecciona «Només sense dipòsit» per comprovar-ne la persistència.
+      </div>
+      <p class="method-note">La comparació se centra en el tipus de dipòsit; altres característiques de les reserves poden continuar sent diferents.</p>
+    </section>
+
+    <section class="section" id="conclusions" aria-labelledby="conclusions-title">
+      <div class="eyebrow">La resposta final</div>
+      <h2 id="conclusions-title">Què hem pogut demostrar?</h2>
+      <p class="description">La pregunta inicial té una resposta clara: la diferència de cancel·lacions per procedència es manté en les comparacions que hem fet, tot i que la seva magnitud canvia.</p>
+      <ol class="conclusion-list">
+        <li><strong>El patró apareix als dos hotels, no només en el conjunt agregat.</strong>Portugal registra taxes de cancel·lació superiors en 39,7 punts percentuals al City Hotel i 26,4 punts al Resort Hotel quan considerem totes les reserves.</li>
+        <li><strong>L'antelació marca una diferència especialment clara entre les reserves portugueses.</strong>A mesura que augmenta l'antelació, la taxa de cancel·lació de Portugal puja pronunciadament en tots dos hotels. Entre les reserves internacionals també creix als primers intervals, però tendeix a estabilitzar-se a partir del primer mes.</li>
+        <li><strong>La diferència es manté si només considerem reserves sense dipòsit.</strong>En aquesta comparació, la diferència és de 15,4 punts percentuals al City Hotel (42,2% vs. 26,8%) i de 22,0 punts al Resort Hotel (37,9% vs. 15,9%). Es redueix respecte del conjunt total, però no desapareix.</li>
+      </ol>
+      <div class="limits">
+        <h3>Advertiment sobre les dades i la seva interpretació</h3>
+        <p><strong>El 99,4% de les reserves «Non Refund» figuren com a cancel·lades.</strong> És una proporció extraordinàriament elevada que caldria verificar amb les dades d'origen, especialment pel que fa a com es registren els pagaments i els estats de les reserves. Per aquest motiu, la comprovació final dona prioritat a les reserves sense dipòsit.</p>
+        <p>Les dades corresponen a només dos hotels portuguesos, amb arribades previstes entre 2015 i 2017. Tot i incloure un nombre elevat de reserves, <strong>no són suficients per extreure conclusions generals sobre el conjunt del sector turístic de Portugal.</strong> Les relacions observades tampoc demostren per si soles una causa directa de les cancel·lacions.</p>
+      </div>
+    </section>
+
+    <footer><span>Font: <i>Hotel Booking Demand Datasets</i> (António, de Almeida i Nunes, 2019). 117.395 reserves analitzades; les reserves sense procedència identificada s’exclouen de les comparacions per origen.<br>Mapa: contorn geogràfic basat en dades GSHHS i límits estatals (Basemap). Ubicacions orientatives, no adreces exactes.<br>PAC 3 · Visualització de dades.</span><a href="#inici">↑ Tornar a l'inici</a></footer>
+  </main>
+
+  <script>
+    // Dades agregades de les reserves netejades. Es mostren percentatges
+    // i mides de mostra; totes les xifres s'han contrastat amb el CSV.
+    const globalCategories = ['Portugal', 'Internacional'];
+    const globalRates = [27330 / 47024 * 100, 16622 / 69904 * 100];
+    const globalCounts = [47024, 69904];
+    Plotly.newPlot('chart-global', [{
+      type: 'bar', orientation: 'h',
+      y: globalCategories, x: globalRates,
+      marker: { color: ['#BF3645', '#2768AD'] },
+      customdata: globalCounts,
+      text: globalRates.map(v => v.toFixed(1).replace('.', ',') + '%'),
+      textposition: 'outside',
+      hovertemplate: '<b>%{y}</b><br>Taxa de cancel·lació: %{x:.1f}%<br>Reserves: %{customdata:,}<extra></extra>'
+    }], {
+      font: { family: 'Optima, Candara, Segoe UI, Arial, sans-serif', color: '#1B2C38' },
+      margin: { t: 35, r: 72, b: 55, l: 115 },
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      xaxis: { title: 'Taxa de cancel·lació (%)', range: [0, 70], gridcolor: '#EBEFEE', zeroline: false },
+      yaxis: { autorange: 'reversed', showgrid: false },
+      hoverlabel: { bgcolor: '#ffffff', font: { color: '#1B2C38' } },
+      showlegend: false
+    }, { responsive: true, displayModeBar: false });
+
+    // Segona visualització: desglossament del resultat pels dos hotels.
+    const hotels = ['City Hotel', 'Resort Hotel'];
+    const traces = [
+      {
+        type: 'bar', name: 'Portugal', x: hotels, y: [66.7, 43.1],
+        marker: { color: '#BF3645' },
+        customdata: [29951, 17073],
+        hovertemplate: '<b>%{x}</b><br>Procedència: Portugal<br>Taxa de cancel·lació: %{y:.1f}%<br>Reserves: %{customdata:,}<extra></extra>'
+      },
+      {
+        type: 'bar', name: 'Internacional', x: hotels, y: [27.0, 16.7],
+        marker: { color: '#2768AD' },
+        customdata: [48122, 21782],
+        hovertemplate: '<b>%{x}</b><br>Procedència: Internacional<br>Taxa de cancel·lació: %{y:.1f}%<br>Reserves: %{customdata:,}<extra></extra>'
+      }
+    ];
+    const layout = {
+      barmode: 'group',
+      font: { family: 'Optima, Candara, Segoe UI, Arial, sans-serif', color: '#1B2C38' },
+      margin: { t: 28, r: 12, b: 55, l: 58 },
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      yaxis: { title: 'Taxa de cancel·lació (%)', range: [0, 80], gridcolor: '#EBEFEE', zeroline: false },
+      xaxis: { title: '', showgrid: false },
+      legend: { orientation: 'h', x: 0, y: 1.13 },
+      bargap: 0.38,
+      bargroupgap: 0.06,
+      hoverlabel: { bgcolor: '#ffffff', font: { color: '#1B2C38' } }
+    };
+    Plotly.newPlot('chart-hotels', traces, layout, { responsive: true, displayModeBar: false });
+
+    // Tercera visualització: antelació. El selector d'hotel actualitza
+    // les dues sèries i les seves mides de mostra sense recarregar la pàgina.
+    const leadTimeIntervals = ['0–7', '8–30', '31–90', '91–180', '>180'];
+    const leadTimeData = {
+      'City Hotel': {
+        portugal: { rates: [18.9, 46.4, 65.2, 76.8, 90.5], counts: [4310, 3548, 6386, 6351, 9356] },
+        internacional: { rates: [7.5, 25.1, 28.9, 32.7, 31.5], counts: [5700, 8841, 14263, 11806, 7512] }
+      },
+      'Resort Hotel': {
+        portugal: { rates: [9.0, 33.3, 53.4, 64.5, 79.2], counts: [5123, 2664, 3372, 3199, 2715] },
+        internacional: { rates: [2.8, 13.7, 19.5, 20.4, 21.0], counts: [3168, 3525, 5234, 4923, 4932] }
+      }
+    };
+
+    function updateLeadTime(hotel) {
+      const group = leadTimeData[hotel];
+      const lines = [
+        { name: 'Portugal', values: group.portugal, color: '#BF3645' },
+        { name: 'Internacional', values: group.internacional, color: '#2768AD' }
+      ].map(group => ({
+        type: 'scatter', mode: 'lines+markers', name: group.name,
+        x: leadTimeIntervals, y: group.values.rates,
+        customdata: group.values.counts,
+        line: { color: group.color, width: 3 },
+        marker: { color: group.color, size: 9 },
+        hovertemplate: '<b>' + group.name + '</b><br>Antelació: %{x} dies<br>Taxa de cancel·lació: %{y:.1f}%<br>Reserves: %{customdata:,}<extra></extra>'
+      }));
+      Plotly.react('chart-leadtime', lines, {
+        font: { family: 'Optima, Candara, Segoe UI, Arial, sans-serif', color: '#1B2C38' },
+        margin: { t: 35, r: 18, b: 70, l: 60 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        xaxis: { title: 'Dies d’antelació (intervals)', type: 'category', showgrid: false },
+        yaxis: { title: 'Taxa de cancel·lació (%)', range: [0, 100], gridcolor: '#EBEFEE', zeroline: false },
+        legend: { orientation: 'h', x: 0, y: 1.15 },
+        hoverlabel: { bgcolor: '#ffffff', font: { color: '#1B2C38' } }
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    const hotelSelector = document.getElementById('hotel-select');
+    hotelSelector.addEventListener('change', () => updateLeadTime(hotelSelector.value));
+    updateLeadTime(hotelSelector.value);
+
+    // Quarta visualització: composició del dipòsit per origen i hotel.
+    // Dades agregades obtingudes a partir de les 117.395 reserves netejades;
+    // el grup d'origen desconegut no apareix en aquesta comparació.
+    const depositTypes = ['No Deposit', 'Non Refund', 'Refundable'];
+    const depositColors = {
+      'No Deposit': '#91AEB3',
+      'Non Refund': '#9577A9',
+      'Refundable': '#D8A75B'
+    };
+    const depositCounts = {
+      'City Hotel': {
+        'Portugal': { 'No Deposit': 17226, 'Non Refund': 12721, 'Refundable': 4 },
+        'Internacional': { 'No Deposit': 47974, 'Non Refund': 132, 'Refundable': 16 }
+      },
+      'Resort Hotel': {
+        'Portugal': { 'No Deposit': 15575, 'Non Refund': 1454, 'Refundable': 44 },
+        'Internacional': { 'No Deposit': 21419, 'Non Refund': 265, 'Refundable': 98 }
+      }
+    };
+
+    function updateDeposits(hotel) {
+      const origins = ['Portugal', 'Internacional'];
+      const values = depositCounts[hotel];
+      const totals = origins.map(origin => depositTypes.reduce((sum, type) => sum + values[origin][type], 0));
+      // Tots els segments de la mateixa barra mostren els tres percentatges.
+      // Així el segment molt petit de «Non Refund» es pot consultar sense apuntar-hi.
+      const formatPercent = value => {
+        const decimals = value > 0 && value < 0.05 ? 2 : 1;
+        return value.toFixed(decimals).replace('.', ',') + '%';
+      };
+      const depositHoverText = origins.map((origin, i) =>
+        '<b>' + origin + '</b><br>' + depositTypes.map(type =>
+          type + ': ' + formatPercent(values[origin][type] * 100 / totals[i])
+        ).join('<br>')
+      );
+      const traces = depositTypes.map(type => ({
+        type: 'bar', name: type,
+        x: origins,
+        y: origins.map((origin, i) => values[origin][type] * 100 / totals[i]),
+        marker: { color: depositColors[type] },
+        hovertext: depositHoverText,
+        hovertemplate: '%{hovertext}<extra></extra>'
+      }));
+      Plotly.react('chart-deposits', traces, {
+        barmode: 'stack',
+        font: { family: 'Optima, Candara, Segoe UI, Arial, sans-serif', color: '#1B2C38' },
+        margin: { t: 35, r: 12, b: 55, l: 65 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        yaxis: { title: 'Distribució de les reserves (%)', range: [0, 100], dtick: 20, ticksuffix: '%', gridcolor: '#EBEFEE', zeroline: false },
+        xaxis: { title: '', showgrid: false },
+        legend: { orientation: 'h', x: 0, y: 1.15 },
+        hoverlabel: { bgcolor: '#ffffff', font: { color: '#1B2C38' } },
+        bargap: 0.45
+      }, { responsive: true, displayModeBar: false });
+
+      const ptTotal = totals[0];
+      const intlTotal = totals[1];
+      const pctPT = (values.Portugal['Non Refund'] * 100 / ptTotal).toFixed(1).replace('.', ',');
+      const pctIntl = (values.Internacional['Non Refund'] * 100 / intlTotal).toFixed(1).replace('.', ',');
+      document.getElementById('deposit-finding').innerHTML =
+        '<strong>Distribució de «Non Refund»</strong>Al ' + hotel + ', la categoria «Non Refund» representa el ' +
+        pctPT + '% de les reserves procedents de Portugal, davant de l’' + pctIntl + '% de les internacionals.';
+    }
+
+    const depositHotelSelector = document.getElementById('deposit-hotel-select');
+    depositHotelSelector.addEventListener('change', () => updateDeposits(depositHotelSelector.value));
+    updateDeposits(depositHotelSelector.value);
+
+    // Cinquena visualització: resultat global vs reserves «No Deposit».
+    // Numeradors i denominadors exactes recalculats a partir del CSV
+    // després dels mateixos filtres aplicats en el notebook d'R.
+    const comparisonData = {
+      all: {
+        'City Hotel': {
+          Portugal: { reserves: 29951, cancelades: 19971 },
+          Internacional: { reserves: 48122, cancelades: 12987 }
+        },
+        'Resort Hotel': {
+          Portugal: { reserves: 17073, cancelades: 7359 },
+          Internacional: { reserves: 21782, cancelades: 3635 }
+        }
+      },
+      nodeposit: {
+        'City Hotel': {
+          Portugal: { reserves: 17226, cancelades: 7262 },
+          Internacional: { reserves: 47974, cancelades: 12853 }
+        },
+        'Resort Hotel': {
+          Portugal: { reserves: 15575, cancelades: 5906 },
+          Internacional: { reserves: 21419, cancelades: 3416 }
+        }
+      }
+    };
+
+    const fmtPct = v => v.toFixed(1).replace('.', ',') + '%';
+    const fmtN = n => new Intl.NumberFormat('ca-ES').format(n);
+    function updateFinalComparison(mode) {
+      const data = comparisonData[mode];
+      const hotels = ['City Hotel', 'Resort Hotel'];
+      const groups = [
+        { name: 'Portugal', color: '#BF3645' },
+        { name: 'Internacional', color: '#2768AD' }
+      ];
+      const barTraces = groups.map(group => {
+        const y = hotels.map(hotel => {
+          const v = data[hotel][group.name];
+          return v.cancelades / v.reserves * 100;
+        });
+        return {
+          type: 'bar', name: group.name, x: hotels, y,
+          marker: { color: group.color },
+          text: y.map(fmtPct), textposition: 'outside',
+          customdata: hotels.map(hotel => {
+            const v = data[hotel][group.name];
+            return [fmtN(v.reserves), fmtN(v.cancelades)];
+          }),
+          hovertemplate: '<b>%{x} · ' + group.name + '</b><br>Taxa de cancel·lació: %{y:.1f}%<br>Reserves: %{customdata[0]}<br>Cancel·lades: %{customdata[1]}<extra></extra>'
+        };
+      });
+      Plotly.react('chart-final', barTraces, {
+        barmode: 'group',
+        font: { family: 'Optima, Candara, Segoe UI, Arial, sans-serif', color: '#1B2C38' },
+        margin: { t: 35, r: 18, b: 55, l: 63 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        xaxis: { showgrid: false },
+        yaxis: { title: 'Taxa de cancel·lació (%)', range: [0, 80], gridcolor: '#EBEFEE', zeroline: false },
+        legend: { orientation: 'h', x: 0, y: 1.15 },
+        bargap: .38, bargroupgap: .06,
+        hoverlabel: { bgcolor: '#ffffff', font: { color: '#1B2C38' } }
+      }, { responsive: true, displayModeBar: false });
+
+      const gap = hotel => {
+        const c = data[hotel];
+        const pt = c.Portugal.cancelades / c.Portugal.reserves * 100;
+        const intl = c.Internacional.cancelades / c.Internacional.reserves * 100;
+        return (pt - intl).toFixed(1).replace('.', ',');
+      };
+      const total = hotels.reduce((sum, h) => sum + data[h].Portugal.reserves + data[h].Internacional.reserves, 0);
+      document.getElementById('final-sample-note').textContent =
+        'Reserves incloses en la comparació: ' + fmtN(total) +
+        (mode === 'nodeposit' ? ' (sense dipòsit).' : '.') +
+        ' No es mostren les reserves de procedència desconeguda.';
+      document.getElementById('final-finding').innerHTML = mode === 'all'
+        ? '<strong>Comparació inicial: totes les reserves</strong>La diferència Portugal–Internacional és de ' + gap('City Hotel') + ' punts percentuals al City Hotel i de ' + gap('Resort Hotel') + ' al Resort Hotel. Selecciona «Només sense dipòsit» per comprovar-ne la persistència.'
+        : '<strong>Resposta: sí, es manté entre reserves sense dipòsit</strong>La diferència és de ' + gap('City Hotel') + ' punts percentuals al City Hotel i de ' + gap('Resort Hotel') + ' al Resort Hotel. El patró persisteix, tot i que la magnitud de la diferència és menor.';
+      document.getElementById('btn-all').setAttribute('aria-pressed', mode === 'all' ? 'true' : 'false');
+      document.getElementById('btn-nodeposit').setAttribute('aria-pressed', mode === 'nodeposit' ? 'true' : 'false');
+    }
+
+    document.getElementById('btn-all').addEventListener('click', () => updateFinalComparison('all'));
+    document.getElementById('btn-nodeposit').addEventListener('click', () => updateFinalComparison('nodeposit'));
+    updateFinalComparison('all');
+  </script>
+</body>
+</html>
